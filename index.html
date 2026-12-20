@@ -3,194 +3,62 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover">
-    <title>Receipt Price Challenge</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <title>Unity WebGL Player | Dementia_phase3</title>
     <style>
       html, body {
         width: 100%;
         height: 100%;
-        padding: 0;
         margin: 0;
+        padding: 0;
         overflow: hidden;
-        background-color: #1a1a1a;
-        font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        -webkit-touch-callout: none;
+        background: #231F20;
         -webkit-user-select: none;
         user-select: none;
-      }
-
-      #unity-container {
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        top: 0;
-        left: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        -webkit-touch-callout: none;
       }
 
       #unity-canvas {
+        position: fixed;
+        inset: 0;
         width: 100%;
         height: 100%;
-        background: #231F20;
+        height: 100dvh;
         display: block;
-      }
-
-      /* หน้าจอแจ้งเตือนให้หมุนโทรศัพท์เป็นแนวตั้ง */
-      #rotate-warning {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background-color: rgba(20, 20, 20, 0.96);
-        color: #ffffff;
-        z-index: 999999;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        padding: 20px;
-        box-sizing: border-box;
-      }
-
-      .phone-icon {
-        width: 60px;
-        height: 90px;
-        border: 3px solid #4CAF50;
-        border-radius: 12px;
-        margin-bottom: 24px;
-        position: relative;
-        animation: rotatePhone 2s ease-in-out infinite alternate;
-      }
-
-      .phone-icon::after {
-        content: '';
-        position: absolute;
-        bottom: 8px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background-color: #4CAF50;
-      }
-
-      @keyframes rotatePhone {
-        0% {
-          transform: rotate(90deg);
-        }
-        50%, 100% {
-          transform: rotate(0deg);
-        }
-      }
-
-      #rotate-warning h2 {
-        font-size: 22px;
-        font-weight: 700;
-        margin: 0 0 8px 0;
-        color: #ffffff;
-      }
-
-      #rotate-warning p {
-        font-size: 14px;
-        color: #aaaaaa;
-        margin: 0;
-      }
-
-      /* แสดงหน้าต่างแจ้งเตือนเมื่อถือหน้าจอเป็นแนวนอนบนมือถือ/แท็บเล็ต */
-      @media screen and (orientation: landscape) and (max-height: 650px) {
-        #rotate-warning {
-          display: flex;
-        }
+        background: #231F20;
+        touch-action: none;
       }
     </style>
   </head>
   <body>
-    <div id="unity-container">
-      <canvas id="unity-canvas" width="1080" height="1920" tabindex="-1"></canvas>
-    </div>
-
-    <!-- กล่องแจ้งเตือนหมุนแนวตั้ง -->
-    <div id="rotate-warning">
-      <div class="phone-icon"></div>
-      <h2>กรุณาหมุนโทรศัพท์เป็นแนวตั้ง</h2>
-      <p>(Please rotate your device to portrait mode)</p>
-    </div>
-
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <script src="Build/CognitiveGame_Reciept.loader.js"></script>
     <script>
-      const APP_VERSION = "0.1.1";
-      const VERSION_KEY = "receipt_game_version";
-
-      async function clearOldCacheIfNeeded(version) {
-        try {
-          const cachedVersion = localStorage.getItem(VERSION_KEY);
-          if (cachedVersion !== version) {
-            console.log(`[Cache] Version mismatch: ${cachedVersion} -> ${version}. Clearing UnityCache...`);
-            if (window.indexedDB) {
-              window.indexedDB.deleteDatabase("UnityCache");
-            }
-            if ("caches" in window) {
-              const cacheKeys = await caches.keys();
-              await Promise.all(cacheKeys.map(function(key) { return caches.delete(key); }));
-            }
-            localStorage.setItem(VERSION_KEY, version);
-            console.log("[Cache] Cache cleared successfully for version:", version);
-          }
-        } catch (e) {
-          console.warn("[Cache] Cache clearing exception:", e);
-        }
-      }
-
       var canvas = document.querySelector("#unity-canvas");
-      var warning = document.querySelector("#rotate-warning");
 
-      function checkOrientation() {
-        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-          var isLandscape = window.innerWidth > window.innerHeight;
-          if (isLandscape && window.innerHeight <= 650) {
-            warning.style.display = "flex";
-          } else {
-            warning.style.display = "none";
-          }
-        }
+      function syncCanvasToViewport() {
+        var vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+        var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        canvas.style.width = vw + "px";
+        canvas.style.height = vh + "px";
       }
 
-      window.addEventListener("resize", checkOrientation);
-      window.addEventListener("orientationchange", checkOrientation);
-      checkOrientation();
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        canvas.style.width = "100%";
-        canvas.style.height = "100%";
-        canvas.style.position = "fixed";
+      syncCanvasToViewport();
+      window.addEventListener("resize", syncCanvasToViewport);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncCanvasToViewport);
       }
 
-      // ล้าง Cache เมื่อเวอร์ชันเปลี่ยน แล้วโหลดตัวเกมพร้อม Cache-Busting Query String (?v=0.1.1)
-      clearOldCacheIfNeeded(APP_VERSION).then(function() {
-        var v = "?v=" + APP_VERSION;
-        var script = document.createElement("script");
-        script.src = "Build/Reciept_game.loader.js" + v;
-        script.onload = function() {
-          createUnityInstance(canvas, {
-            dataUrl: "Build/Reciept_game.data.unityweb" + v,
-            frameworkUrl: "Build/Reciept_game.framework.js.unityweb" + v,
-            codeUrl: "Build/Reciept_game.wasm.unityweb" + v,
-            streamingAssetsUrl: "StreamingAssets",
-            companyName: "DefaultCompany",
-            productName: "Dementia_phase3",
-            productVersion: APP_VERSION,
-          });
-        };
-        document.body.appendChild(script);
+      createUnityInstance(canvas, {
+        dataUrl: "Build/CognitiveGame_Reciept.data.unityweb",
+        frameworkUrl: "Build/CognitiveGame_Reciept.framework.js.unityweb",
+        codeUrl: "Build/CognitiveGame_Reciept.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Dementia_phase3",
+        productVersion: "1.2.1",
+        // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
+        // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
       });
     </script>
   </body>

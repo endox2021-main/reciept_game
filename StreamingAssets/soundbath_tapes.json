@@ -1,0 +1,29 @@
+{
+  "tapes": [
+    {
+      "tapeId": "tape_ocean",
+      "displayTitleTH": "คลื่นทะเล (Ocean Waves)",
+      "audioUrl": ""
+    },
+    {
+      "tapeId": "tape_rain",
+      "displayTitleTH": "วันฝนพรำ (Rainy Day)",
+      "audioUrl": ""
+    },
+    {
+      "tapeId": "tape_forest",
+      "displayTitleTH": "ป่าอันสงบ (Forest Peace)",
+      "audioUrl": ""
+    },
+    {
+      "tapeId": "tape_meditation",
+      "displayTitleTH": "สมาธิ (Meditation)",
+      "audioUrl": ""
+    },
+    {
+      "tapeId": "tape_night",
+      "displayTitleTH": "ท้องฟ้ายามค่ำ (Night Sky)",
+      "audioUrl": ""
+    }
+  ]
+}
